@@ -3,216 +3,211 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Branch Portfolio Tracker</title>
+    <title>Golaghat Branch Performance</title>
     <style>
         :root { 
-            --bg: #f3f4f6; 
+            --bg: #f8fafc; 
             --card-bg: #ffffff; 
-            --text: #1f2937; 
-            --red: #ef4444;
-            --yellow: #f59e0b;
-            --green: #10b981;
-            --blue: #2563eb;
+            --text-main: #0f172a; 
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #f43f5e;
         }
 
-        body { font-family: system-ui, -apple-system, sans-serif; background-color: var(--bg); color: var(--text); padding: 20px; margin: 0; }
+        body { 
+            font-family: 'Inter', -apple-system, sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text-main); 
+            padding: 20px; 
+            margin: 0; 
+        }
         
-        /* Layout */
-        .header { text-align: center; margin-bottom: 20px; }
-        .container { max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+        .container { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 
-        /* Summary Card (Hero Section) */
-        .summary-card {
-            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
-            color: white;
-            border-radius: 16px;
-            padding: 25px;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        .header-title { text-align: center; margin-bottom: 10px; }
+        .header-title h2 { margin: 0; font-size: 1.5rem; font-weight: 800; color: var(--text-main); }
+
+        /* Executive Header Card */
+        .executive-header {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 24px;
             text-align: center;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            border: 1px solid #f1f5f9;
         }
-        .summary-title { text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem; opacity: 0.9; margin-bottom: 15px; }
-        .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px; }
-        .summary-big-number { font-size: 1.8rem; font-weight: bold; }
-        .summary-label { font-size: 0.8rem; opacity: 0.8; }
+
+        .branch-label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
+        .branch-val { font-size: 3.2rem; font-weight: 900; color: var(--primary); letter-spacing: -2px; line-height: 1; }
+        
+        /* Progress Bars */
+        .bar-wrap { width: 100%; height: 10px; background: #f1f5f9; border-radius: 10px; margin-top: 15px; overflow: hidden; position: relative; }
+        .bar-fill { height: 100%; border-radius: 10px; transition: width 1s ease-out; }
+
+        .header-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #f1f5f9; }
+        .stat-box { display: flex; flex-direction: column; }
+        .stat-label { font-size: 0.65rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+        .stat-val { font-size: 1rem; font-weight: 700; }
 
         /* Staff Cards */
-        .card { background: var(--card-bg); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); position: relative; overflow: hidden; }
-        
-        /* Rank Badge */
-        .rank-badge {
-            position: absolute; top: 0; right: 0;
-            background: #eee; color: #555;
-            padding: 5px 12px;
-            border-bottom-left-radius: 10px;
-            font-size: 0.8rem; font-weight: bold;
+        .staff-card { 
+            background: var(--card-bg); 
+            border-radius: 20px; 
+            padding: 16px; 
+            display: flex; 
+            align-items: center; 
+            gap: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            border: 1px solid #f1f5f9;
+            cursor: pointer;
+            position: relative;
         }
-        .rank-1 { background: #FFD700; color: #92400e; } /* Gold */
-        .rank-2 { background: #C0C0C0; color: #374151; } /* Silver */
-        .rank-3 { background: #CD7F32; color: #78350f; } /* Bronze */
 
-        .staff-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
-        .avatar { width: 40px; height: 40px; background: #e5e7eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
-        .staff-name { font-size: 1.3rem; font-weight: bold; color: #333; }
+        .rank-indicator {
+            position: absolute; top: -8px; left: 16px;
+            background: var(--text-main); color: white;
+            padding: 2px 8px; border-radius: 6px; font-size: 0.65rem; font-weight: 800;
+        }
 
-        /* KPI Sections */
-        .kpi-row { margin-bottom: 15px; }
-        .kpi-header { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 5px; }
-        .kpi-label { font-weight: 600; color: #555; }
-        .kpi-values { color: #666; font-size: 0.85rem; }
+        .avatar-frame { width: 56px; height: 56px; border-radius: 16px; overflow: hidden; flex-shrink: 0; background: #f1f5f9; border: 2px solid #fff; }
+        .avatar-img { width: 100%; height: 100%; object-fit: cover; }
 
-        /* Progress Bars */
-        .progress-bg { background: #e5e7eb; border-radius: 99px; height: 10px; width: 100%; overflow: hidden; }
-        .progress-fill { height: 100%; border-radius: 99px; width: 0%; transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .content-area { flex-grow: 1; }
+        .staff-name { font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 2px; }
+        .staff-subtext { font-size: 0.8rem; color: var(--text-muted); }
 
-        .loading { text-align: center; padding: 50px; color: #666; }
-        .update-time { text-align: center; font-size: 0.75rem; color: #9ca3af; margin-top: 30px; }
+        .pct-pill { padding: 6px 12px; border-radius: 12px; font-weight: 800; font-size: 0.95rem; text-align: center; }
+        
+        /* Dynamic Colors */
+        .bg-success { background: #ecfdf5; color: var(--success); }
+        .bg-warning { background: #fffbeb; color: var(--warning); }
+        .bg-danger { background: #fff1f2; color: var(--danger); }
+        .fill-success { background: var(--success); }
+        .fill-warning { background: var(--warning); }
+        .fill-danger { background: var(--danger); }
+        .fill-blue { background: var(--primary); }
 
+        .back-btn { background: none; border: none; color: var(--primary); font-weight: 700; cursor: pointer; margin-bottom: 10px; padding: 0; }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <h2>🚀Golaghat MC  Performance</h2>
+    <div class="container">
+        <div class="header-title">
+            <h2>🚀 Golaghat MC Performance</h2>
+        </div>
+        <div id="navigation"></div>
+        <div id="main-view"></div>
+        <div id="footer-note" style="text-align: center; font-size: 0.7rem; color: var(--text-muted); padding: 20px;"></div>
     </div>
-
-    <div class="container" id="app">
-        <div class="loading">Fetching live data...</div>
-    </div>
-
-    <div class="update-time" id="lastUpdated"></div>
 
     <script>
-        // YOUR LIVE SHEET LINK
-        const sheetURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTeFT9Wvr-GJqbvSqN17uOh8ArtI_2XlxjWnuTPb6jBOu18k4Z4jSlw2NuM6nApKX0HsfUfcEuZcDEw/pub?output=csv";
+        const API_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTeFT9Wvr-GJqbvSqN17uOh8ArtI_2XlxjWnuTPb6jBOu18k4Z4jSlw2NuM6nApKX0HsfUfcEuZcDEw/pub?output=csv";
+        const IMG_BASE = "https://raw.githubusercontent.com/mrinalkumardey/Golaghat_Branch/refs/heads/main/";
 
-        // Money Formatter (Indian Rupee)
-        const formatMoney = (amount) => {
-            if(amount >= 100000) {
-                return "₹" + (amount/100000).toFixed(2) + " L";
-            }
-            return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
+        const formatINR = (v) => v >= 100000 ? "₹" + (v/100000).toFixed(2) + " L" : "₹" + Math.round(v).toLocaleString('en-IN');
+        
+        const getStyle = (p) => {
+            if(p < 50) return { class: 'danger', bg: 'bg-danger', fill: 'fill-danger' };
+            if(p < 90) return { class: 'warning', bg: 'bg-warning', fill: 'fill-warning' };
+            return { class: 'success', bg: 'bg-success', fill: 'fill-success' };
         };
 
-        // Color Logic based on %
-        const getColor = (percent) => {
-            if(percent < 33) return 'var(--red)';
-            if(percent < 70) return 'var(--yellow)';
-            return 'var(--green)';
-        };
-
-        async function initApp() {
+        async function init() {
             try {
-                const response = await fetch(sheetURL);
-                const data = await response.text();
-                const rows = data.split('\n').slice(1);
-                
-                let staffList = [];
-                // Branch Totals
-                let b_targetAmt = 0, b_doneAmt = 0;
-                let b_targetCnt = 0, b_doneCnt = 0;
-
-                // Process Data
-                rows.forEach(row => {
-                    const cols = row.split(',');
-                    if(cols.length < 5) return;
-
-                    const name = cols[0];
-                    const t_cnt = parseFloat(cols[1]);
-                    const t_amt = parseFloat(cols[2]);
-                    const d_cnt = parseFloat(cols[3]);
-                    const d_amt = parseFloat(cols[4]);
-
-                    // Add to Branch Totals
-                    b_targetCnt += t_cnt; b_doneCnt += d_cnt;
-                    b_targetAmt += t_amt; b_doneAmt += d_amt;
-
-                    // Calculate Staff Metrics
-                    staffList.push({
-                        name: name,
-                        t_cnt, t_amt, d_cnt, d_amt,
-                        pct_amt: ((d_amt/t_amt)*100).toFixed(1),
-                        pct_cnt: ((d_cnt/t_cnt)*100).toFixed(1)
-                    });
+                const res = await fetch(API_URL);
+                const csv = await res.text();
+                const rows = csv.split('\n').slice(1);
+                const data = rows.map(r => {
+                    const c = r.split(',');
+                    return {
+                        name: c[0].trim(),
+                        t_cnt: parseFloat(c[1]) || 0,
+                        t_amt: parseFloat(c[2]) || 0,
+                        d_cnt: parseFloat(c[3]) || 0,
+                        d_amt: parseFloat(c[4]) || 0,
+                        pct_amt: (parseFloat(c[4]) / parseFloat(c[2])) * 100 || 0,
+                        pct_cnt: (parseFloat(c[3]) / parseFloat(c[1])) * 100 || 0
+                    };
                 });
 
-                // SORTING: Best performer (by Amount %) goes first
-                staffList.sort((a, b) => b.pct_amt - a.pct_amt);
+                const urlParams = new URLSearchParams(window.location.search);
+                const flo = urlParams.get('flo');
+                const view = document.getElementById('main-view');
 
-                // 1. RENDER SUMMARY CARD
-                const b_pct_amt = ((b_doneAmt/b_targetAmt)*100).toFixed(1);
-                const app = document.getElementById('app');
-                app.innerHTML = `
-                    <div class="summary-card">
-                        <div class="summary-title">Branch Total Achievement</div>
-                        <div class="summary-big-number">${b_pct_amt}%</div>
-                        <div style="font-size:0.9rem; margin-bottom:10px;">${formatMoney(b_doneAmt)} / ${formatMoney(b_targetAmt)}</div>
-                        
-                        <div class="progress-bg" style="background:rgba(255,255,255,0.2); height:6px;">
-                            <div class="progress-fill" style="width:${Math.min(b_pct_amt, 100)}%; background:white;"></div>
-                        </div>
+                if (!flo) {
+                    data.sort((a,b) => b.pct_amt - a.pct_amt);
+                    const totalT = data.reduce((acc, curr) => acc + curr.t_amt, 0);
+                    const totalD = data.reduce((acc, curr) => acc + curr.d_amt, 0);
+                    const branchPct = ((totalD/totalT)*100).toFixed(1);
+                    const style = getStyle(branchPct);
 
-                        <div class="summary-grid">
-                            <div>
-                                <div class="summary-big-number">${b_doneCnt}</div>
-                                <div class="summary-label">Total Files</div>
+                    let html = `
+                        <div class="executive-header">
+                            <div class="branch-label">Total Portfolio Achievement</div>
+                            <div class="branch-val">${branchPct}%</div>
+                            <div class="bar-wrap">
+                                <div class="bar-fill ${style.fill}" style="width:${Math.min(branchPct, 100)}%"></div>
                             </div>
-                            <div>
-                                <div class="summary-big-number">${b_targetCnt}</div>
-                                <div class="summary-label">Target Files</div>
+                            <div class="header-stats">
+                                <div class="stat-box"><span class="stat-label">Disbursed</span><span class="stat-val">${formatINR(totalD)}</span></div>
+                                <div class="stat-box"><span class="stat-label">Target Gap</span><span class="stat-val" style="color:var(--danger)">${formatINR(totalT - totalD)}</span></div>
                             </div>
                         </div>
-                    </div>
-                `;
+                        <div style="margin: 20px 0 8px 4px; font-size: 0.75rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Officer Rankings</div>
+                    `;
 
-                // 2. RENDER STAFF CARDS
-                staffList.forEach((staff, index) => {
-                    const rankClass = index === 0 ? 'rank-1' : (index === 1 ? 'rank-2' : (index === 2 ? 'rank-3' : ''));
+                    data.forEach((s, i) => {
+                        const style = getStyle(s.pct_amt);
+                        html += `
+                            <div class="staff-card" onclick="window.location.href='?flo=${encodeURIComponent(s.name)}'">
+                                <div class="rank-indicator">#${i+1}</div>
+                                <div class="avatar-frame">
+                                    <img class="avatar-img" src="${IMG_BASE + s.name.replace(/\s+/g, '_') + '.jpg'}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(s.name)}&background=f1f5f9&color=64748b&bold=true'">
+                                </div>
+                                <div class="content-area">
+                                    <div class="staff-name">${s.name}</div>
+                                    <div class="staff-subtext">${s.d_cnt} Loans Disbursed</div>
+                                    <div class="bar-wrap" style="height:6px;"><div class="bar-fill ${style.fill}" style="width:${Math.min(s.pct_amt, 100)}%"></div></div>
+                                </div>
+                                <div class="pct-pill ${style.bg}">${s.pct_amt.toFixed(1)}%</div>
+                            </div>
+                        `;
+                    });
+                    view.innerHTML = html;
+                } else {
+                    const s = data.find(x => x.name.toLowerCase() === flo.toLowerCase());
+                    document.getElementById('navigation').innerHTML = `<button class="back-btn" onclick="window.location.href='index.html'">← Back to Dashboard</button>`;
+                    const style = getStyle(s.pct_amt);
                     
-                    const html = `
-                        <div class="card">
-                            <div class="rank-badge ${rankClass}">#${index + 1}</div>
-                            <div class="staff-header">
-                                <div class="avatar">👤</div>
-                                <div class="staff-name">${staff.name}</div>
+                    view.innerHTML = `
+                        <div class="executive-header">
+                            <div class="avatar-frame" style="width:100px; height:100px; margin: 0 auto 16px; border-radius: 30px;">
+                                <img class="avatar-img" src="${IMG_BASE + s.name.replace(/\s+/g, '_') + '.jpg'}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(s.name)}&size=128'">
+                            </div>
+                            <div class="staff-name" style="font-size:1.5rem">${s.name}</div>
+                            
+                            <div class="header-stats">
+                                <div class="stat-box"><span class="stat-label">Loan No. Count</span><span class="stat-val" style="color:var(--primary)">${s.d_cnt} / ${s.t_cnt}</span></div>
+                                <div class="stat-box"><span class="stat-label">Current Gap</span><span class="stat-val" style="color:var(--danger)">${formatINR(s.t_amt - s.d_amt)}</span></div>
                             </div>
 
-                            <div class="kpi-row">
-                                <div class="kpi-header">
-                                    <span class="kpi-label">Disbursement (Amt)</span>
-                                    <span class="kpi-values">${formatMoney(staff.d_amt)} / ${formatMoney(staff.t_amt)}</span>
-                                </div>
-                                <div class="progress-bg">
-                                    <div class="progress-fill" style="width:${Math.min(staff.pct_amt, 100)}%; background:${getColor(staff.pct_amt)}"></div>
-                                </div>
-                                <div style="text-align:right; font-size:0.8rem; margin-top:3px; font-weight:bold; color:${getColor(staff.pct_amt)}">${staff.pct_amt}%</div>
-                            </div>
-
-                            <div class="kpi-row">
-                                <div class="kpi-header">
-                                    <span class="kpi-label">Files (No.)</span>
-                                    <span class="kpi-values">${staff.d_cnt} / ${staff.t_cnt}</span>
-                                </div>
-                                <div class="progress-bg">
-                                    <div class="progress-fill" style="width:${Math.min(staff.pct_cnt, 100)}%; background:var(--blue)"></div>
-                                </div>
-                                <div style="text-align:right; font-size:0.8rem; margin-top:3px; font-weight:bold; color:var(--blue)">${staff.pct_cnt}%</div>
+                            <div style="text-align:left; margin-top:25px;">
+                                <div class="stat-label" style="display:flex; justify-content:space-between"><span>Disbursement Progress</span><span>${s.pct_amt.toFixed(1)}%</span></div>
+                                <div class="bar-wrap" style="height:12px;"><div class="bar-fill ${style.fill}" style="width:${Math.min(s.pct_amt, 100)}%"></div></div>
+                                
+                                <div class="stat-label" style="display:flex; justify-content:space-between; margin-top:15px;"><span>File Count Progress</span><span>${s.pct_cnt.toFixed(1)}%</span></div>
+                                <div class="bar-wrap" style="height:12px;"><div class="bar-fill fill-blue" style="width:${Math.min(s.pct_cnt, 100)}%"></div></div>
                             </div>
                         </div>
                     `;
-                    app.innerHTML += html;
-                });
-
-                // Update Time
-                const now = new Date();
-                document.getElementById('lastUpdated').innerText = "Last synced: " + now.toLocaleTimeString();
-
-            } catch (err) {
-                document.getElementById('app').innerHTML = "Error loading data.";
-                console.error(err);
-            }
+                }
+                document.getElementById('footer-note').innerText = "Last sync: " + new Date().toLocaleTimeString();
+            } catch (e) { view.innerHTML = "Sync Error."; }
         }
-
-        initApp();
+        init();
     </script>
 </body>
 </html>
