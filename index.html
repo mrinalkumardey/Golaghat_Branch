@@ -42,14 +42,14 @@
         .branch-label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
         .branch-val { font-size: 3.2rem; font-weight: 900; color: var(--primary); letter-spacing: -2px; line-height: 1; }
         
-        /* Progress Bars */
         .bar-wrap { width: 100%; height: 10px; background: #f1f5f9; border-radius: 10px; margin-top: 15px; overflow: hidden; position: relative; }
         .bar-fill { height: 100%; border-radius: 10px; transition: width 1s ease-out; }
 
-        .header-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #f1f5f9; }
-        .stat-box { display: flex; flex-direction: column; }
-        .stat-label { font-size: 0.65rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
-        .stat-val { font-size: 1rem; font-weight: 700; }
+        /* Three-Point Stats Grid */
+        .header-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #f1f5f9; }
+        .stat-box { display: flex; flex-direction: column; text-align: center; }
+        .stat-label { font-size: 0.6rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px; }
+        .stat-val { font-size: 0.85rem; font-weight: 700; }
 
         /* Staff Cards */
         .staff-card { 
@@ -57,8 +57,8 @@
             border-radius: 20px; 
             padding: 16px; 
             display: flex; 
-            align-items: center; 
-            gap: 16px;
+            flex-direction: column;
+            gap: 12px;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
             border: 1px solid #f1f5f9;
             cursor: pointer;
@@ -68,19 +68,19 @@
         .rank-indicator {
             position: absolute; top: -8px; left: 16px;
             background: var(--text-main); color: white;
-            padding: 2px 8px; border-radius: 6px; font-size: 0.65rem; font-weight: 800;
+            padding: 2px 8px; border-radius: 6px; font-size: 0.65rem; font-weight: 800; z-index: 10;
         }
 
-        .avatar-frame { width: 56px; height: 56px; border-radius: 16px; overflow: hidden; flex-shrink: 0; background: #f1f5f9; border: 2px solid #fff; }
+        .card-top { display: flex; align-items: center; gap: 12px; }
+        .avatar-frame { width: 48px; height: 48px; border-radius: 12px; overflow: hidden; flex-shrink: 0; background: #f1f5f9; border: 1px solid #eee; }
         .avatar-img { width: 100%; height: 100%; object-fit: cover; }
 
         .content-area { flex-grow: 1; }
-        .staff-name { font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 2px; }
-        .staff-subtext { font-size: 0.8rem; color: var(--text-muted); }
-
-        .pct-pill { padding: 6px 12px; border-radius: 12px; font-weight: 800; font-size: 0.95rem; text-align: center; }
+        .staff-name { font-size: 1rem; font-weight: 700; color: var(--text-main); }
         
-        /* Dynamic Colors */
+        .pct-pill { padding: 4px 10px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; }
+        
+        /* Progress Colors */
         .bg-success { background: #ecfdf5; color: var(--success); }
         .bg-warning { background: #fffbeb; color: var(--warning); }
         .bg-danger { background: #fff1f2; color: var(--danger); }
@@ -110,9 +110,9 @@
         const formatINR = (v) => v >= 100000 ? "₹" + (v/100000).toFixed(2) + " L" : "₹" + Math.round(v).toLocaleString('en-IN');
         
         const getStyle = (p) => {
-            if(p < 50) return { class: 'danger', bg: 'bg-danger', fill: 'fill-danger' };
-            if(p < 90) return { class: 'warning', bg: 'bg-warning', fill: 'fill-warning' };
-            return { class: 'success', bg: 'bg-success', fill: 'fill-success' };
+            if(p < 50) return { bg: 'bg-danger', fill: 'fill-danger' };
+            if(p < 90) return { bg: 'bg-warning', fill: 'fill-warning' };
+            return { bg: 'bg-success', fill: 'fill-success' };
         };
 
         async function init() {
@@ -146,17 +146,18 @@
 
                     let html = `
                         <div class="executive-header">
-                            <div class="branch-label">Total Portfolio Achievement</div>
+                            <div class="branch-label">Branch Achievement</div>
                             <div class="branch-val">${branchPct}%</div>
                             <div class="bar-wrap">
                                 <div class="bar-fill ${style.fill}" style="width:${Math.min(branchPct, 100)}%"></div>
                             </div>
                             <div class="header-stats">
-                                <div class="stat-box"><span class="stat-label">Disbursed</span><span class="stat-val">${formatINR(totalD)}</span></div>
-                                <div class="stat-box"><span class="stat-label">Target Gap</span><span class="stat-val" style="color:var(--danger)">${formatINR(totalT - totalD)}</span></div>
+                                <div class="stat-box"><span class="stat-label">Done</span><span class="stat-val" style="color:var(--success)">${formatINR(totalD)}</span></div>
+                                <div class="stat-box"><span class="stat-label">Gap</span><span class="stat-val" style="color:var(--danger)">${formatINR(totalT - totalD)}</span></div>
+                                <div class="stat-box"><span class="stat-label">Target</span><span class="stat-val">${formatINR(totalT)}</span></div>
                             </div>
                         </div>
-                        <div style="margin: 20px 0 8px 4px; font-size: 0.75rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Officer Rankings</div>
+                        <div style="margin: 20px 0 8px 4px; font-size: 0.75rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Team Rankings</div>
                     `;
 
                     data.forEach((s, i) => {
@@ -164,48 +165,55 @@
                         html += `
                             <div class="staff-card" onclick="window.location.href='?flo=${encodeURIComponent(s.name)}'">
                                 <div class="rank-indicator">#${i+1}</div>
-                                <div class="avatar-frame">
-                                    <img class="avatar-img" src="${IMG_BASE + s.name.replace(/\s+/g, '_') + '.jpg'}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(s.name)}&background=f1f5f9&color=64748b&bold=true'">
+                                <div class="card-top">
+                                    <div class="avatar-frame">
+                                        <img class="avatar-img" src="${IMG_BASE + s.name.replace(/\s+/g, '_') + '.jpg'}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(s.name)}&background=f1f5f9&color=64748b&bold=true'">
+                                    </div>
+                                    <div class="content-area">
+                                        <div class="staff-name">${s.name}</div>
+                                        <div style="font-size: 0.75rem; color:var(--text-muted)">${s.d_cnt} Loans / ${formatINR(s.d_amt)}</div>
+                                    </div>
+                                    <div class="pct-pill ${style.bg}">${s.pct_amt.toFixed(1)}%</div>
                                 </div>
-                                <div class="content-area">
-                                    <div class="staff-name">${s.name}</div>
-                                    <div class="staff-subtext">${s.d_cnt} Loans Disbursed</div>
-                                    <div class="bar-wrap" style="height:6px;"><div class="bar-fill ${style.fill}" style="width:${Math.min(s.pct_amt, 100)}%"></div></div>
+                                <div class="bar-wrap" style="height:6px; margin-top:0;"><div class="bar-fill ${style.fill}" style="width:${Math.min(s.pct_amt, 100)}%"></div></div>
+                                <div style="display:flex; justify-content:space-between; font-size:0.7rem; font-weight:600;">
+                                    <span style="color:var(--danger)">Gap: ${formatINR(s.t_amt - s.d_amt)}</span>
+                                    <span style="color:var(--text-muted)">Target: ${formatINR(s.t_amt)}</span>
                                 </div>
-                                <div class="pct-pill ${style.bg}">${s.pct_amt.toFixed(1)}%</div>
                             </div>
                         `;
                     });
                     view.innerHTML = html;
                 } else {
                     const s = data.find(x => x.name.toLowerCase() === flo.toLowerCase());
-                    document.getElementById('navigation').innerHTML = `<button class="back-btn" onclick="window.location.href='index.html'">← Back to Dashboard</button>`;
+                    document.getElementById('navigation').innerHTML = `<button class="back-btn" onclick="window.location.href='index.html'">← Back</button>`;
                     const style = getStyle(s.pct_amt);
                     
                     view.innerHTML = `
                         <div class="executive-header">
-                            <div class="avatar-frame" style="width:100px; height:100px; margin: 0 auto 16px; border-radius: 30px;">
+                            <div class="avatar-frame" style="width:90px; height:90px; margin: 0 auto 16px; border-radius: 25px;">
                                 <img class="avatar-img" src="${IMG_BASE + s.name.replace(/\s+/g, '_') + '.jpg'}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(s.name)}&size=128'">
                             </div>
-                            <div class="staff-name" style="font-size:1.5rem">${s.name}</div>
+                            <div class="staff-name" style="font-size:1.4rem">${s.name}</div>
                             
                             <div class="header-stats">
-                                <div class="stat-box"><span class="stat-label">Loan No. Count</span><span class="stat-val" style="color:var(--primary)">${s.d_cnt} / ${s.t_cnt}</span></div>
-                                <div class="stat-box"><span class="stat-label">Current Gap</span><span class="stat-val" style="color:var(--danger)">${formatINR(s.t_amt - s.d_amt)}</span></div>
+                                <div class="stat-box"><span class="stat-label">Done</span><span class="stat-val" style="color:var(--success)">${formatINR(s.d_amt)}</span></div>
+                                <div class="stat-box"><span class="stat-label">Gap</span><span class="stat-val" style="color:var(--danger)">${formatINR(s.t_amt - s.d_amt)}</span></div>
+                                <div class="stat-box"><span class="stat-label">Target</span><span class="stat-val">${formatINR(s.t_amt)}</span></div>
                             </div>
 
-                            <div style="text-align:left; margin-top:25px;">
-                                <div class="stat-label" style="display:flex; justify-content:space-between"><span>Disbursement Progress</span><span>${s.pct_amt.toFixed(1)}%</span></div>
+                            <div style="text-align:left; margin-top:30px;">
+                                <div class="stat-label" style="display:flex; justify-content:space-between"><span>Amount Progress</span><span>${s.pct_amt.toFixed(1)}%</span></div>
                                 <div class="bar-wrap" style="height:12px;"><div class="bar-fill ${style.fill}" style="width:${Math.min(s.pct_amt, 100)}%"></div></div>
                                 
-                                <div class="stat-label" style="display:flex; justify-content:space-between; margin-top:15px;"><span>File Count Progress</span><span>${s.pct_cnt.toFixed(1)}%</span></div>
+                                <div class="stat-label" style="display:flex; justify-content:space-between; margin-top:15px;"><span>Files (${s.d_cnt} / ${s.t_cnt})</span><span>${s.pct_cnt.toFixed(1)}%</span></div>
                                 <div class="bar-wrap" style="height:12px;"><div class="bar-fill fill-blue" style="width:${Math.min(s.pct_cnt, 100)}%"></div></div>
                             </div>
                         </div>
                     `;
                 }
                 document.getElementById('footer-note').innerText = "Last sync: " + new Date().toLocaleTimeString();
-            } catch (e) { view.innerHTML = "Sync Error."; }
+            } catch (e) { view.innerHTML = "Connection Error."; }
         }
         init();
     </script>
