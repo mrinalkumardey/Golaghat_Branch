@@ -3,219 +3,196 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Golaghat Branch Performance</title>
+    <title>Golaghat MC | Territory Dashboard</title>
     <style>
         :root { 
-            --bg: #f8fafc; 
-            --card-bg: #ffffff; 
-            --text-main: #0f172a; 
-            --text-muted: #64748b;
-            --primary: #2563eb;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #f43f5e;
+            --bg: #f8fafc; --card: #ffffff; --primary: #2563eb; 
+            --text: #0f172a; --muted: #64748b; --danger: #e11d48; --success: #059669;
         }
 
-        body { 
-            font-family: 'Inter', -apple-system, sans-serif; 
-            background-color: var(--bg); 
-            color: var(--text-main); 
-            padding: 20px; 
-            margin: 0; 
+        body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 15px; }
+        .container { max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+        .header-nav { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; }
+        select { padding: 8px 12px; border-radius: 12px; border: 1px solid #cbd5e1; font-weight: 700; color: var(--primary); background: white; outline: none; }
+
+        .analytics-header {
+            background: var(--card); border-radius: 24px; padding: 20px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;
         }
         
-        .container { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+        .branch-val { font-size: 3.5rem; font-weight: 900; color: var(--primary); letter-spacing: -3px; line-height: 1; margin: 5px 0; }
+        
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+        .stat-item { background: #f1f5f9; padding: 10px; border-radius: 14px; }
+        .stat-label { font-size: 0.6rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+        .stat-data { font-size: 0.95rem; font-weight: 800; }
 
-        .header-title { text-align: center; margin-bottom: 10px; }
-        .header-title h2 { margin: 0; font-size: 1.5rem; font-weight: 800; color: var(--text-main); }
-
-        /* Executive Header Card */
-        .executive-header {
-            background: var(--card-bg);
-            border-radius: 24px;
-            padding: 24px;
-            text-align: center;
-            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
-            border: 1px solid #f1f5f9;
+        .drr-banner { 
+            background: #eff6ff; color: var(--primary); padding: 10px; border-radius: 14px; 
+            font-size: 0.75rem; font-weight: 700; text-align: center; margin-top: 12px; border: 1px solid #dbeafe;
         }
 
-        .branch-label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
-        .branch-val { font-size: 3.2rem; font-weight: 900; color: var(--primary); letter-spacing: -2px; line-height: 1; }
-        
-        .bar-wrap { width: 100%; height: 10px; background: #f1f5f9; border-radius: 10px; margin-top: 15px; overflow: hidden; position: relative; }
-        .bar-fill { height: 100%; border-radius: 10px; transition: width 1s ease-out; }
-
-        /* Three-Point Stats Grid */
-        .header-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #f1f5f9; }
-        .stat-box { display: flex; flex-direction: column; text-align: center; }
-        .stat-label { font-size: 0.6rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px; }
-        .stat-val { font-size: 0.85rem; font-weight: 700; }
-
-        /* Staff Cards */
-        .staff-card { 
-            background: var(--card-bg); 
-            border-radius: 20px; 
-            padding: 16px; 
-            display: flex; 
-            flex-direction: column;
-            gap: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
-            border: 1px solid #f1f5f9;
-            cursor: pointer;
-            position: relative;
+        .flo-card {
+            background: var(--card); border-radius: 18px; padding: 14px;
+            display: flex; align-items: center; gap: 12px; border: 1px solid #e2e8f0; margin-bottom: 8px;
         }
+        .avatar { width: 50px; height: 50px; border-radius: 12px; object-fit: cover; background: #f1f5f9; }
+        .flo-info { flex: 1; }
+        .flo-name { font-weight: 800; font-size: 0.95rem; }
+        .flo-meta { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
 
-        .rank-indicator {
-            position: absolute; top: -8px; left: 16px;
-            background: var(--text-main); color: white;
-            padding: 2px 8px; border-radius: 6px; font-size: 0.65rem; font-weight: 800; z-index: 10;
-        }
+        .progress-rail { width: 100%; height: 6px; background: #e2e8f0; border-radius: 10px; margin-top: 8px; overflow: hidden; }
+        .progress-bar { height: 100%; transition: width 1s ease; }
 
-        .card-top { display: flex; align-items: center; gap: 12px; }
-        .avatar-frame { width: 48px; height: 48px; border-radius: 12px; overflow: hidden; flex-shrink: 0; background: #f1f5f9; border: 1px solid #eee; }
-        .avatar-img { width: 100%; height: 100%; object-fit: cover; }
-
-        .content-area { flex-grow: 1; }
-        .staff-name { font-size: 1rem; font-weight: 700; color: var(--text-main); }
-        
-        .pct-pill { padding: 4px 10px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; }
-        
-        /* Progress Colors */
-        .bg-success { background: #ecfdf5; color: var(--success); }
-        .bg-warning { background: #fffbeb; color: var(--warning); }
-        .bg-danger { background: #fff1f2; color: var(--danger); }
-        .fill-success { background: var(--success); }
-        .fill-warning { background: var(--warning); }
-        .fill-danger { background: var(--danger); }
-        .fill-blue { background: var(--primary); }
-
-        .back-btn { background: none; border: none; color: var(--primary); font-weight: 700; cursor: pointer; margin-bottom: 10px; padding: 0; }
+        .error-msg { color: var(--danger); text-align: center; padding: 20px; font-weight: 700; }
+        .footer-summary { margin-top: 20px; border-top: 4px solid var(--primary); background: #f1f5f9; border-radius: 24px; padding: 20px; border: 1px solid #e2e8f0; }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <div class="header-title">
-            <h2>🚀 Golaghat MC Performance</h2>
-        </div>
-        <div id="navigation"></div>
-        <div id="main-view"></div>
-        <div id="footer-note" style="text-align: center; font-size: 0.7rem; color: var(--text-muted); padding: 20px;"></div>
+<div class="container">
+    <div class="header-nav">
+        <div style="font-weight: 900; font-size: 1.1rem;">GOLAGHAT MC</div>
+        <select id="monthSelect" onchange="fetchData()">
+            <option value="Mar-26">Mar-26</option>
+            <option value="Feb-26">Feb-26</option>
+        </select>
     </div>
 
-    <script>
-        const API_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTeFT9Wvr-GJqbvSqN17uOh8ArtI_2XlxjWnuTPb6jBOu18k4Z4jSlw2NuM6nApKX0HsfUfcEuZcDEw/pub?output=csv";
-        const IMG_BASE = "https://raw.githubusercontent.com/mrinalkumardey/Golaghat_Branch/refs/heads/main/";
+    <div id="app-content">
+        <div style="text-align: center; padding: 50px; color: var(--muted);">SYNCING TERRITORY DATA...</div>
+    </div>
+</div>
 
-        const formatINR = (v) => v >= 100000 ? "₹" + (v/100000).toFixed(2) + " L" : "₹" + Math.round(v).toLocaleString('en-IN');
-        
-        const getStyle = (p) => {
-            if(p < 50) return { bg: 'bg-danger', fill: 'fill-danger' };
-            if(p < 90) return { bg: 'bg-warning', fill: 'fill-warning' };
-            return { bg: 'bg-success', fill: 'fill-success' };
-        };
+<script>
+    const IMG_URL = "https://raw.githubusercontent.com/mrinalkumardey/Golaghat_Branch/refs/heads/main/";
+    
+    // ENSURE THESE GIDs MATCH YOUR GOOGLE SHEET TABS
+    const TAB_GIDS = {
+        "Mar-26": "0",         
+        "Feb-26": "2094593506"  
+    };
 
-        async function init() {
-            try {
-                const res = await fetch(API_URL);
-                const csv = await res.text();
-                const rows = csv.split('\n').slice(1);
-                const data = rows.map(r => {
-                    const c = r.split(',');
-                    return {
-                        name: c[0].trim(),
-                        t_cnt: parseFloat(c[1]) || 0,
-                        t_amt: parseFloat(c[2]) || 0,
-                        d_cnt: parseFloat(c[3]) || 0,
-                        d_amt: parseFloat(c[4]) || 0,
-                        pct_amt: (parseFloat(c[4]) / parseFloat(c[2])) * 100 || 0,
-                        pct_cnt: (parseFloat(c[3]) / parseFloat(c[1])) * 100 || 0
-                    };
-                });
+    function getDaysInMonth(monthStr) {
+        const parts = monthStr.split('-');
+        const monthMap = { "Jan": 0, "Feb": 1, "Mar": 2, "Apr": 3, "May": 4, "Jun": 5, "Jul": 6, "Aug": 7, "Sep": 8, "Oct": 9, "Nov": 10, "Dec": 11 };
+        const month = monthMap[parts[0]];
+        const year = 2000 + parseInt(parts[1]);
+        const now = new Date();
+        const totalDays = new Date(year, month + 1, 0).getDate();
+        let passed = (now.getMonth() === month && (now.getFullYear() % 100) === parseInt(parts[1])) ? now.getDate() : totalDays;
+        return { passed, left: Math.max(1, totalDays - passed), isPast: passed === totalDays };
+    }
 
-                const urlParams = new URLSearchParams(window.location.search);
-                const flo = urlParams.get('flo');
-                const view = document.getElementById('main-view');
+    async function fetchData() {
+        const selection = document.getElementById('monthSelect').value;
+        const content = document.getElementById('app-content');
+        const days = getDaysInMonth(selection);
+        const gid = TAB_GIDS[selection];
+        const url = `https://docs.google.com/spreadsheets/d/e/2PACX-1vTeFT9Wvr-GJqbvSqN17uOh8ArtI_2XlxjWnuTPb6jBOu18k4Z4jSlw2NuM6nApKX0HsfUfcEuZcDEw/pub?gid=${gid}&output=csv`;
 
-                if (!flo) {
-                    data.sort((a,b) => b.pct_amt - a.pct_amt);
-                    const totalT = data.reduce((acc, curr) => acc + curr.t_amt, 0);
-                    const totalD = data.reduce((acc, curr) => acc + curr.d_amt, 0);
-                    const branchPct = ((totalD/totalT)*100).toFixed(1);
-                    const style = getStyle(branchPct);
+        try {
+            const res = await fetch(url);
+            const csvText = await res.text();
+            const rows = csvText.split(/\r?\n/).filter(row => row.trim() !== "");
+            
+            let data = [];
+            let bT_cnt = 0, bD_cnt = 0;
 
-                    let html = `
-                        <div class="executive-header">
-                            <div class="branch-label">Branch Achievement</div>
-                            <div class="branch-val">${branchPct}%</div>
-                            <div class="bar-wrap">
-                                <div class="bar-fill ${style.fill}" style="width:${Math.min(branchPct, 100)}%"></div>
-                            </div>
-                            <div class="header-stats">
-                                <div class="stat-box"><span class="stat-label">Done</span><span class="stat-val" style="color:var(--success)">${formatINR(totalD)}</span></div>
-                                <div class="stat-box"><span class="stat-label">Gap</span><span class="stat-val" style="color:var(--danger)">${formatINR(totalT - totalD)}</span></div>
-                                <div class="stat-box"><span class="stat-label">Target</span><span class="stat-val">${formatINR(totalT)}</span></div>
-                            </div>
+            for (let i = 1; i < rows.length; i++) {
+                // Robust split to handle commas inside quoted currency cells
+                const c = rows[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                if (c.length < 5) continue;
+
+                const clean = (val) => parseFloat(String(val).replace(/[₹,"]/g, '')) || 0;
+
+                const d = {
+                    name: c[0].replace(/"/g, '').trim(),
+                    t_cnt: clean(c[1]),
+                    t_amt: clean(c[2]),
+                    d_cnt: clean(c[3]),
+                    d_amt: clean(c[4])
+                };
+
+                d.pct = (d.d_cnt / d.t_cnt) * 100 || 0;
+                d.drr = days.isPast ? "0.0" : ((d.t_cnt - d.d_cnt) / days.left).toFixed(1);
+                
+                bT_cnt += d.t_cnt; 
+                bD_cnt += d.d_cnt;
+                data.push(d);
+            }
+
+            data.sort((a,b) => b.pct - a.pct);
+            
+            const bT_amt = data.reduce((acc, curr) => acc + curr.t_amt, 0);
+            const bD_amt = data.reduce((acc, curr) => acc + curr.d_amt, 0);
+            const bPct = (bD_cnt / bT_cnt) * 100 || 0;
+            const bPct_amt = (bD_amt / bT_amt) * 100 || 0;
+            const bDrr = days.isPast ? "0.0" : ((bT_cnt - bD_cnt) / days.left).toFixed(1);
+
+            let html = `
+                <div class="analytics-header">
+                    <div style="font-size:0.7rem; font-weight:800; color:var(--muted); text-transform:uppercase;">${selection} Achievement (Files)</div>
+                    <div class="branch-val">${bPct.toFixed(1)}%</div>
+                    <div class="progress-rail" style="height:10px;"><div class="progress-bar" style="width:${Math.min(bPct, 100)}%; background:var(--primary)"></div></div>
+                    <div class="stat-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">Daily Required</div>
+                            <div class="stat-data">${bDrr} Files/Day</div>
                         </div>
-                        <div style="margin: 20px 0 8px 4px; font-size: 0.75rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Team Rankings</div>
-                    `;
-
-                    data.forEach((s, i) => {
-                        const style = getStyle(s.pct_amt);
-                        html += `
-                            <div class="staff-card" onclick="window.location.href='?flo=${encodeURIComponent(s.name)}'">
-                                <div class="rank-indicator">#${i+1}</div>
-                                <div class="card-top">
-                                    <div class="avatar-frame">
-                                        <img class="avatar-img" src="${IMG_BASE + s.name.replace(/\s+/g, '_') + '.jpg'}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(s.name)}&background=f1f5f9&color=64748b&bold=true'">
-                                    </div>
-                                    <div class="content-area">
-                                        <div class="staff-name">${s.name}</div>
-                                        <div style="font-size: 0.75rem; color:var(--text-muted)">${s.d_cnt} Loans / ${formatINR(s.d_amt)}</div>
-                                    </div>
-                                    <div class="pct-pill ${style.bg}">${s.pct_amt.toFixed(1)}%</div>
-                                </div>
-                                <div class="bar-wrap" style="height:6px; margin-top:0;"><div class="bar-fill ${style.fill}" style="width:${Math.min(s.pct_amt, 100)}%"></div></div>
-                                <div style="display:flex; justify-content:space-between; font-size:0.7rem; font-weight:600;">
-                                    <span style="color:var(--danger)">Gap: ${formatINR(s.t_amt - s.d_amt)}</span>
-                                    <span style="color:var(--text-muted)">Target: ${formatINR(s.t_amt)}</span>
-                                </div>
-                            </div>
-                        `;
-                    });
-                    view.innerHTML = html;
-                } else {
-                    const s = data.find(x => x.name.toLowerCase() === flo.toLowerCase());
-                    document.getElementById('navigation').innerHTML = `<button class="back-btn" onclick="window.location.href='index.html'">← Back</button>`;
-                    const style = getStyle(s.pct_amt);
-                    
-                    view.innerHTML = `
-                        <div class="executive-header">
-                            <div class="avatar-frame" style="width:90px; height:90px; margin: 0 auto 16px; border-radius: 25px;">
-                                <img class="avatar-img" src="${IMG_BASE + s.name.replace(/\s+/g, '_') + '.jpg'}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(s.name)}&size=128'">
-                            </div>
-                            <div class="staff-name" style="font-size:1.4rem">${s.name}</div>
-                            
-                            <div class="header-stats">
-                                <div class="stat-box"><span class="stat-label">Done</span><span class="stat-val" style="color:var(--success)">${formatINR(s.d_amt)}</span></div>
-                                <div class="stat-box"><span class="stat-label">Gap</span><span class="stat-val" style="color:var(--danger)">${formatINR(s.t_amt - s.d_amt)}</span></div>
-                                <div class="stat-box"><span class="stat-label">Target</span><span class="stat-val">${formatINR(s.t_amt)}</span></div>
-                            </div>
-
-                            <div style="text-align:left; margin-top:30px;">
-                                <div class="stat-label" style="display:flex; justify-content:space-between"><span>Amount Progress</span><span>${s.pct_amt.toFixed(1)}%</span></div>
-                                <div class="bar-wrap" style="height:12px;"><div class="bar-fill ${style.fill}" style="width:${Math.min(s.pct_amt, 100)}%"></div></div>
-                                
-                                <div class="stat-label" style="display:flex; justify-content:space-between; margin-top:15px;"><span>Files (${s.d_cnt} / ${s.t_cnt})</span><span>${s.pct_cnt.toFixed(1)}%</span></div>
-                                <div class="bar-wrap" style="height:12px;"><div class="bar-fill fill-blue" style="width:${Math.min(s.pct_cnt, 100)}%"></div></div>
-                            </div>
+                        <div class="stat-item">
+                            <div class="stat-label">File Gap</div>
+                            <div class="stat-data" style="color:var(--danger)">${Math.max(0, bT_cnt - bD_cnt)} Files</div>
                         </div>
-                    `;
-                }
-                document.getElementById('footer-note').innerText = "Last sync: " + new Date().toLocaleTimeString();
-            } catch (e) { view.innerHTML = "Connection Error."; }
+                    </div>
+                    <div class="drr-banner">
+                        ${days.isPast ? '✅ Month Completed' : `🚀 Target: ${bDrr} files/day for the next ${days.left} days.`}
+                    </div>
+                </div>
+                <div style="margin:20px 0 10px 5px; font-weight:800; font-size:0.75rem; color:var(--muted);">FLO RANKINGS</div>
+            `;
+
+            data.forEach(f => {
+                const color = f.pct < 60 ? 'var(--danger)' : (f.pct < 90 ? 'var(--primary)' : 'var(--success)');
+                html += `
+                    <div class="flo-card">
+                        <img class="avatar" src="${IMG_URL + f.name.replace(/\s+/g, '_') + '.jpg'}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(f.name)}'">
+                        <div class="flo-info">
+                            <div class="flo-name">${f.name}</div>
+                            <div class="flo-meta">Files: ${f.d_cnt}/${f.t_cnt} | Amount: ₹${(f.d_amt/100000).toFixed(2)}L</div>
+                            <div class="progress-rail"><div class="progress-bar" style="width:${Math.min(f.pct, 100)}%; background:${color}"></div></div>
+                        </div>
+                        <div style="text-align:right; min-width:60px;">
+                            <div style="font-weight:900; font-size:1.1rem; color:${color}">${f.pct.toFixed(0)}%</div>
+                            <div style="font-size:0.6rem; font-weight:800; color:var(--muted)">DRR: ${f.drr}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Branch Cumulative Footer Section
+            html += `
+                <div class="footer-summary">
+                    <div style="font-size:0.7rem; font-weight:800; color:var(--muted); text-transform:uppercase;">Branch Cumulative Disbursement</div>
+                    <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:10px;">
+                        <span style="font-size:1.8rem; font-weight:900; color:var(--text)">₹${(bD_amt/100000).toFixed(2)}L</span>
+                        <span style="font-size:0.8rem; font-weight:700; color:var(--success)">${bPct_amt.toFixed(1)}% Value Achieved</span>
+                    </div>
+                    <div style="font-size:0.65rem; color:var(--muted); font-weight:600; margin-top:5px;">
+                        Target: ₹${(bT_amt/100000).toFixed(2)}L | Gap: ₹${((bT_amt - bD_amt)/100000).toFixed(2)}L
+                    </div>
+                </div>
+                <div style="height:40px;"></div> 
+            `;
+
+            content.innerHTML = html;
+        } catch (e) { 
+            content.innerHTML = `<div class="error-msg">Error: Check Sheet publication & GIDs.</div>`; 
         }
-        init();
-    </script>
+    }
+
+    window.onload = () => { fetchData(); };
+</script>
 </body>
 </html>
